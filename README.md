@@ -17,7 +17,7 @@ Kadın Kuaförü Yönetim Sistemi, Veritabanı Yönetim Sistemleri dersi için g
 ## Proje klasör yapısı
 
 ```text
-kadin_kuaforu/
+.
 ├── .gitignore
 ├── README.md
 ├── backend/
@@ -86,7 +86,7 @@ Backend veritabanı oturumunu `READ COMMITTED` işlem izolasyonu ve `Europe/Ista
 
 ## Yerel kurulum
 
-Komutları bu README’nin bulunduğu `kadin_kuaforu/` dizininden çalıştırın. PostgreSQL 18 sunucusu, `psql` istemcisi ve Python 3 gerekir. Temiz kurulum PostgreSQL 18.7 ile doğrulandı.
+Komutları bu README’nin bulunduğu proje kök dizininden çalıştırın. PostgreSQL 18 sunucusu, `psql` istemcisi ve Python 3 gerekir. Temiz kurulum PostgreSQL 18.7 ile doğrulandı.
 
 ### 1. PostgreSQL ve örnek veriler
 
