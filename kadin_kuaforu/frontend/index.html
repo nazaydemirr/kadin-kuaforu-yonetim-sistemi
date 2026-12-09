@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30252C">
+  <title>Genel Bakış | Kadın Kuaförü Yönetim Sistemi</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/frontend/style.css">
+  <script src="/frontend/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✂︎</span>
+      <span>Salon Yönetimi</span>
+    </div>
+    <nav class="navigation" aria-label="Yönetim menüsü">
+      <div class="nav-pages">
+        <a class="nav-item nav-current" href="#genel-bakis" aria-current="page">Genel Bakış</a>
+        <a class="nav-item" href="#musteriler">Müşteriler</a>
+        <a class="nav-item" href="#personel">Personel</a>
+        <a class="nav-item" href="#hizmetler">Hizmetler</a>
+        <a class="nav-item" href="#randevular">Randevular</a>
+        <a class="nav-item" href="#odemeler">Ödemeler</a>
+        <a class="nav-item" href="#urunler">Ürünler</a>
+        <a class="nav-item" href="#stok-hareketleri">Stok Hareketleri</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <p>Kadın Kuaförü Yönetim Sistemi</p>
+        <time id="panel-tarihi" hidden></time>
+      </div>
+    </header>
+    <main class="content" id="icerik" tabindex="-1">
+      <noscript>
+        <p class="notice">Paneli kullanmak için JavaScript’i etkinleştirin.</p>
+      </noscript>
+
+      <section id="dashboard-view" aria-labelledby="dashboard-title">
+        <div class="page-heading">
+          <h1 id="dashboard-title" tabindex="-1">Genel Bakış</h1>
+          <button class="refresh-button" id="refresh" type="button" disabled>
+            <span aria-hidden="true">↻</span> Yenile
+          </button>
+        </div>
+
+        <p class="notice" id="loading" role="status" hidden>Genel bakış yükleniyor…</p>
+        <p class="notice error" id="connection-error" role="alert" hidden></p>
+        <p class="sr-only" id="refresh-status" role="status"></p>
+        <div id="dashboard" hidden>
+          <dl class="metrics" aria-label="Salon istatistikleri">
+            <div class="surface metric">
+              <dt>Toplam müşteri</dt>
+              <dd data-stat="toplam_musteri_sayisi"></dd>
+            </div>
+            <div class="surface metric">
+              <dt>Çalışan personel</dt>
+              <dd data-stat="calisan_personel_sayisi"></dd>
+            </div>
+            <div class="surface metric">
+              <dt>Bugünkü randevu</dt>
+              <dd data-stat="bugunku_toplam_randevu_sayisi"></dd>
+            </div>
+            <div class="surface metric">
+              <dt>Bekleyen ödeme</dt>
+              <dd data-stat="odeme_bekleyen_randevu_sayisi"></dd>
+            </div>
+          </dl>
+
+          <div class="detail-grid">
+            <div class="detail-column">
+              <section class="surface appointments" aria-labelledby="appointments-title">
+                <h2 id="appointments-title">Bugünkü randevular</h2>
+                <table id="appointments-table" role="table" aria-labelledby="appointments-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Müşteri</th>
+                      <th scope="col">Personel</th>
+                      <th scope="col">Hizmetler</th>
+                      <th scope="col">Başlangıç</th>
+                      <th scope="col">Bitiş</th>
+                      <th scope="col">Durum</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appointments-body"></tbody>
+                </table>
+                <p class="empty-state" id="appointments-empty" hidden>Bugün için randevu kaydı yok.</p>
+              </section>
+
+              <div class="secondary-grid">
+                <section class="surface distribution" aria-labelledby="distribution-title">
+                  <h2 id="distribution-title">Bugünkü randevu dağılımı</h2>
+                  <div class="status-bar" aria-hidden="true">
+                    <span class="active" data-bar="bugunku_aktif_randevu_sayisi"></span>
+                    <span class="completed" data-bar="bugunku_tamamlanmis_randevu_sayisi"></span>
+                    <span class="cancelled" data-bar="bugunku_iptal_edilmis_randevu_sayisi"></span>
+                  </div>
+                  <dl class="distribution-counts">
+                    <div class="active">
+                      <dt>Aktif</dt>
+                      <dd data-stat="bugunku_aktif_randevu_sayisi"></dd>
+                    </div>
+                    <div class="completed">
+                      <dt>Tamamlandı</dt>
+                      <dd data-stat="bugunku_tamamlanmis_randevu_sayisi"></dd>
+                    </div>
+                    <div class="cancelled">
+                      <dt>İptal edildi</dt>
+                      <dd data-stat="bugunku_iptal_edilmis_randevu_sayisi"></dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <dl class="surface service-summary">
+                  <div>
+                    <dt>Aktif hizmet</dt>
+                    <dd data-stat="aktif_hizmet_sayisi"></dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="detail-column">
+              <section class="surface payment" aria-labelledby="payment-title">
+                <h2 id="payment-title">Bekleyen ödeme tutarı</h2>
+                <p id="pending-amount"></p>
+              </section>
+
+              <section class="surface stock" aria-labelledby="stock-title">
+                <h2 id="stock-title">Stok özeti</h2>
+                <dl class="stock-counts">
+                  <div>
+                    <dt>Aktif ürün</dt>
+                    <dd data-stat="aktif_urun_sayisi"></dd>
+                  </div>
+                  <div>
+                    <dt>Sıfır stoklu</dt>
+                    <dd data-stat="sifir_stoklu_aktif_urun_sayisi"></dd>
+                  </div>
+                </dl>
+                <ul id="stock-list"></ul>
+                <p class="empty-state" id="stock-empty" hidden>Aktif ürün kaydı yok.</p>
+              </section>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="customers-view" aria-labelledby="customers-title" hidden>
+        <div class="page-heading">
+          <h1 id="customers-title" tabindex="-1">Müşteriler</h1>
+          <button class="action-button primary-button" id="customer-add" type="button">Yeni müşteri</button>
+        </div>
+
+        <p class="notice success-notice customer-feedback" id="customer-success" role="status" hidden></p>
+
+        <section class="surface customer-directory" aria-labelledby="directory-title">
+          <div class="customer-toolbar">
+            <h2 id="directory-title">Müşteri kayıtları</h2>
+            <output id="customers-count" aria-live="polite"></output>
+            <form class="search-form" id="customer-search" role="search" aria-label="Müşteri arama">
+              <label for="customer-query">Müşteri ara</label>
+              <div class="search-controls">
+                <input id="customer-query" name="q" type="search" autocomplete="off"
+                       placeholder="Ad, soyad veya telefon">
+                <button class="action-button" type="submit">Ara</button>
+              </div>
+            </form>
+          </div>
+          <p id="customers-loading" class="empty-state section-message" role="status" hidden>Müşteriler yükleniyor…</p>
+          <p id="customers-error" class="notice error section-message" role="alert" hidden></p>
+          <p id="customers-empty" class="empty-state section-message" hidden></p>
+          <table class="customer-table" id="customers-table" role="table" aria-labelledby="directory-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Ad ve soyad</th>
+                <th scope="col">Telefon</th>
+                <th scope="col">Kayıt tarihi</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="customers-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+      </section>
+      <section id="staff-view" aria-labelledby="staff-title" hidden>
+        <div class="page-heading">
+          <h1 id="staff-title" tabindex="-1">Personel</h1>
+          <button class="action-button primary-button" id="staff-add" type="button">Yeni personel</button>
+        </div>
+        <p class="notice success-notice customer-feedback" id="staff-success" role="status" hidden></p>
+        <section class="surface customer-directory" aria-labelledby="staff-directory-title">
+          <div class="customer-toolbar">
+            <h2 id="staff-directory-title">Personel listesi</h2>
+            <output id="staff-count" aria-live="polite"></output>
+            <form class="search-form directory-filters" id="staff-search" role="search" aria-label="Personel arama ve filtreleme">
+              <div class="directory-query">
+                <label for="staff-query">Personel ara</label>
+                <div class="search-controls">
+                  <input id="staff-query" name="q" type="search" autocomplete="off"
+                         placeholder="Ad, soyad, telefon veya rol">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Rol<select name="rol_id" id="staff-role-filter"><option value="">Tüm roller</option></select></label>
+              <label>Çalışma durumu
+                <select name="durum">
+                  <option value="">Tüm durumlar</option>
+                  <option value="calisiyor">Çalışıyor</option>
+                  <option value="baslamadi">Henüz başlamadı</option>
+                  <option value="ayrildi">Ayrıldı</option>
+                </select>
+              </label>
+            </form>
+          </div>
+          <p class="empty-state section-message" id="staff-loading" role="status" hidden>Personel listesi yükleniyor…</p>
+          <p class="notice error section-message" id="staff-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="staff-empty" hidden></p>
+          <table class="record-table staff-table" id="staff-table" role="table" aria-labelledby="staff-directory-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Personel ID</th>
+                <th scope="col">Ad soyad</th>
+                <th scope="col">Telefon</th>
+                <th scope="col">Rol</th>
+                <th scope="col">İşe başlama tarihi</th>
+                <th scope="col">İşten ayrılma tarihi</th>
+                <th scope="col">Çalışma durumu</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="staff-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+        <section class="surface customer-directory staff-roles" aria-labelledby="roles-title">
+          <header class="section-heading">
+            <h2 id="roles-title">Personel rolleri</h2>
+            <button class="action-button" id="role-add" type="button">Yeni rol</button>
+          </header>
+          <p class="notice success-notice customer-feedback" id="roles-success" role="status" hidden></p>
+          <p class="empty-state section-message" id="roles-loading" role="status" hidden>Roller yükleniyor…</p>
+          <p class="notice error section-message" id="roles-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="roles-retry" type="button" hidden>Rolleri yeniden yükle</button>
+          <p class="empty-state section-message" id="roles-empty" hidden></p>
+          <ul class="directory-items" id="roles-list" aria-label="Personel rolleri"></ul>
+        </section>
+      </section>
+
+      <section id="services-view" aria-labelledby="services-title" hidden>
+        <div class="page-heading">
+          <h1 id="services-title" tabindex="-1">Hizmetler</h1>
+          <button class="action-button primary-button" id="service-add" type="button">Yeni hizmet</button>
+        </div>
+        <p class="notice success-notice customer-feedback" id="services-success" role="status" hidden></p>
+        <section class="surface customer-directory" aria-labelledby="service-directory-title">
+          <div class="customer-toolbar">
+            <h2 id="service-directory-title">Hizmet listesi</h2>
+            <output id="services-count" aria-live="polite"></output>
+            <form class="search-form directory-filters" id="services-search" role="search" aria-label="Hizmet arama ve filtreleme">
+              <div class="directory-query">
+                <label for="services-query">Hizmet ara</label>
+                <div class="search-controls">
+                  <input id="services-query" name="q" type="search" autocomplete="off" placeholder="Hizmet adı">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Kategori<select name="kategori_id"><option value="">Tüm kategoriler</option></select></label>
+              <label>Durum
+                <select name="aktif_mi">
+                  <option value="">Tüm durumlar</option>
+                  <option value="true">Aktif</option>
+                  <option value="false">Pasif</option>
+                </select>
+              </label>
+            </form>
+          </div>
+          <p id="service-options-loading" class="sr-only" role="status" hidden>Kategori seçenekleri yükleniyor…</p>
+          <p id="service-options-error" class="notice error section-message" role="alert" hidden></p>
+          <button class="action-button section-message" id="service-options-retry" type="button" hidden>Kategori seçeneklerini yeniden yükle</button>
+          <p class="empty-state section-message" id="services-loading" role="status" hidden>Hizmetler yükleniyor…</p>
+          <p class="notice error section-message" id="services-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="services-empty" hidden></p>
+          <table class="record-table service-table" id="services-table" role="table" aria-labelledby="service-directory-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Hizmet ID</th>
+                <th scope="col">Hizmet adı</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Fiyat</th>
+                <th scope="col">Süre (dakika)</th>
+                <th scope="col">Durum</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="services-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+
+        <section class="surface customer-directory service-categories" aria-labelledby="service-categories-title">
+          <header class="section-heading">
+            <h2 id="service-categories-title">Hizmet kategorileri</h2>
+            <button class="action-button" id="service-category-add" type="button">Yeni kategori</button>
+          </header>
+          <p class="notice success-notice customer-feedback" id="service-categories-success" role="status" hidden></p>
+          <form class="search-form" id="service-categories-search" role="search" aria-label="Hizmet kategorisi arama">
+            <label for="service-categories-query">Kategori ara</label>
+            <div class="search-controls">
+              <input id="service-categories-query" name="q" type="search" autocomplete="off" placeholder="Kategori adı">
+              <button class="action-button" type="submit">Ara</button>
+            </div>
+          </form>
+          <p class="empty-state section-message" id="service-categories-loading" role="status" hidden>Kategoriler yükleniyor…</p>
+          <p class="notice error section-message" id="service-categories-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="service-categories-empty" hidden></p>
+          <ul class="directory-items" id="service-categories-list" aria-label="Hizmet kategorileri"></ul>
+        </section>
+      </section>
+      <section id="booking-view" aria-labelledby="booking-title" hidden>
+        <div class="page-heading">
+          <h1 id="booking-title" tabindex="-1">Randevular</h1>
+          <button class="action-button primary-button" id="booking-add" type="button">Yeni randevu</button>
+        </div>
+        <p class="notice success-notice customer-feedback" id="booking-success" role="status" hidden></p>
+        <section class="surface customer-directory" aria-labelledby="booking-directory-title">
+          <div class="customer-toolbar">
+            <h2 id="booking-directory-title">Randevu listesi</h2>
+            <output id="booking-count" aria-live="polite"></output>
+            <form class="search-form booking-filters" id="booking-search" role="search" aria-label="Randevu arama ve filtreleme">
+              <div class="booking-query">
+                <label for="booking-query">Müşteri ara</label>
+                <div class="search-controls">
+                  <input id="booking-query" name="q" type="search" autocomplete="off" placeholder="Müşteri adı veya soyadı">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Personel<select name="personel_id"><option value="">Tüm personel</option></select></label>
+              <label>Randevu durumu<select name="durum_id"><option value="">Tüm durumlar</option></select></label>
+              <label>İlk tarih<input name="baslangic_tarihi" type="date"></label>
+              <label>Son tarih<input name="bitis_tarihi" type="date"></label>
+            </form>
+          </div>
+          <p class="sr-only" id="booking-filters-loading" role="status" hidden>Filtre seçenekleri yükleniyor…</p>
+          <p class="notice error section-message" id="booking-filters-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="booking-filters-retry" type="button" hidden>Filtre seçeneklerini yeniden yükle</button>
+          <p class="empty-state section-message" id="booking-loading" role="status" hidden>Randevular yükleniyor…</p>
+          <p class="notice error section-message" id="booking-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="booking-empty" hidden></p>
+          <span class="sr-only" id="booking-too-early">Başlangıç saati geldiğinde tamamlanabilir.</span>
+          <table class="record-table booking-table" id="booking-table" role="table" aria-labelledby="booking-directory-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Randevu ID</th>
+                <th scope="col">Müşteri</th>
+                <th scope="col">Personel</th>
+                <th scope="col">Hizmetler</th>
+                <th scope="col">Tarih ve saat</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Durum</th>
+                <th scope="col">Ödeme</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="booking-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+      </section>
+      <section id="payments-view" aria-labelledby="payments-title" hidden>
+        <div class="page-heading">
+          <h1 id="payments-title" tabindex="-1">Ödemeler</h1>
+        </div>
+        <p class="notice success-notice customer-feedback" id="payment-success" role="status" hidden></p>
+        <dl class="surface payment-summary" id="payments-summary" aria-label="Bekleyen ödeme özeti" aria-live="polite" hidden>
+          <div><dt>Bekleyen ödeme sayısı</dt><dd id="payments-pending-count"></dd></div>
+          <div><dt>Toplam bekleyen tutar</dt><dd id="payments-pending-amount"></dd></div>
+        </dl>
+        <section class="surface customer-directory" id="payment-pending" aria-labelledby="payment-pending-title">
+          <h2 id="payment-pending-title">Ödeme bekleyen randevular</h2>
+          <p class="empty-state section-message" id="payment-pending-loading" role="status" hidden>Bekleyen ödemeler yükleniyor…</p>
+          <p class="notice error section-message" id="payment-pending-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="payment-pending-retry" type="button" hidden>Bekleyen ödemeleri yeniden yükle</button>
+          <p class="empty-state section-message" id="payment-pending-empty" hidden>Ödeme bekleyen randevu yok.</p>
+          <table class="record-table payment-table payment-pending-table" id="payment-pending-table" role="table" aria-labelledby="payment-pending-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Randevu ID</th>
+                <th scope="col">Müşteri</th>
+                <th scope="col">Randevu tarihi ve saati</th>
+                <th scope="col">Ödenecek tutar</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="payment-pending-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+
+        <section class="surface customer-directory payment-history" aria-labelledby="payment-history-title">
+          <div class="customer-toolbar">
+            <h2 id="payment-history-title">Ödeme geçmişi</h2>
+            <output id="payment-history-count" aria-live="polite"></output>
+            <form class="search-form booking-filters payment-filters" id="payment-history-search" role="search" aria-label="Ödeme geçmişinde arama ve filtreleme">
+              <div class="booking-query">
+                <label for="payment-query">Müşteri ara</label>
+                <div class="search-controls">
+                  <input id="payment-query" name="q" type="search" autocomplete="off" placeholder="Müşteri adı veya soyadı">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Ödeme yöntemi<select name="yontem_id"><option value="">Tüm yöntemler</option></select></label>
+              <label>İlk ödeme tarihi<input name="baslangic_tarihi" type="date"></label>
+              <label>Son ödeme tarihi<input name="bitis_tarihi" type="date"></label>
+            </form>
+          </div>
+          <p class="sr-only" id="payment-methods-loading" role="status" hidden>Ödeme yöntemleri yükleniyor…</p>
+          <p class="notice error section-message" id="payment-methods-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="payment-methods-retry" type="button" hidden>Ödeme yöntemlerini yeniden yükle</button>
+          <p class="empty-state section-message" id="payment-history-loading" role="status" hidden>Ödeme geçmişi yükleniyor…</p>
+          <p class="notice error section-message" id="payment-history-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="payment-history-empty" hidden></p>
+          <table class="record-table payment-table" id="payment-history-table" role="table" aria-labelledby="payment-history-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Ödeme ID</th>
+                <th scope="col">Randevu ID</th>
+                <th scope="col">Müşteri</th>
+                <th scope="col">Personel</th>
+                <th scope="col">Tutar</th>
+                <th scope="col">Yöntem</th>
+                <th scope="col">Ödeme zamanı</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="payment-history-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+      </section>
+      <section id="products-view" aria-labelledby="products-title" hidden>
+        <div class="page-heading">
+          <h1 id="products-title" tabindex="-1">Ürünler</h1>
+          <button class="action-button primary-button" id="product-add" type="button">Yeni ürün</button>
+        </div>
+        <p class="notice success-notice customer-feedback" id="products-success" role="status" hidden></p>
+        <section class="surface customer-directory" aria-labelledby="products-directory-title">
+          <div class="customer-toolbar">
+            <h2 id="products-directory-title">Ürün listesi</h2>
+            <output id="products-count" aria-live="polite"></output>
+            <form class="search-form booking-filters product-filters" id="products-search" role="search" aria-label="Ürün arama ve filtreleme">
+              <div class="booking-query">
+                <label for="products-query">Ürün ara</label>
+                <div class="search-controls">
+                  <input id="products-query" name="q" type="search" autocomplete="off" placeholder="Ürün adı">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Kategori<select name="kategori_id"><option value="">Tümü</option></select></label>
+              <label>Tedarikçi<select name="tedarikci_id"><option value="">Tümü</option></select></label>
+              <label>Durum
+                <select name="aktif_mi">
+                  <option value="">Tüm durumlar</option>
+                  <option value="true">Aktif</option>
+                  <option value="false">Pasif</option>
+                </select>
+              </label>
+            </form>
+          </div>
+          <p class="sr-only" id="product-options-loading" role="status" hidden>Kategori ve tedarikçi seçenekleri yükleniyor…</p>
+          <p class="notice error section-message" id="product-options-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="product-options-retry" type="button" hidden>Filtre seçeneklerini yeniden yükle</button>
+          <p class="empty-state section-message" id="products-loading" role="status" hidden>Ürünler yükleniyor…</p>
+          <p class="notice error section-message" id="products-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="products-empty" hidden></p>
+          <table class="record-table product-table" id="products-table" role="table" aria-labelledby="products-directory-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Ürün ID</th>
+                <th scope="col">Ürün adı</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Tedarikçi</th>
+                <th scope="col">Stok miktarı</th>
+                <th scope="col">Durum</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="products-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+
+        <div class="product-directories">
+          <section class="surface customer-directory" aria-labelledby="product-categories-title">
+            <header class="section-heading">
+              <h2 id="product-categories-title">Ürün kategorileri</h2>
+              <button class="action-button" id="product-category-add" type="button">Yeni kategori</button>
+            </header>
+            <p class="notice success-notice customer-feedback" id="product-categories-success" role="status" hidden></p>
+            <form class="search-form" id="product-categories-search" role="search" aria-label="Ürün kategorisi arama">
+              <label for="product-categories-query">Kategori ara</label>
+              <div class="search-controls">
+                <input id="product-categories-query" name="q" type="search" autocomplete="off" placeholder="Kategori adı">
+                <button class="action-button" type="submit">Ara</button>
+              </div>
+            </form>
+            <p class="empty-state section-message" id="product-categories-loading" role="status" hidden>Kategoriler yükleniyor…</p>
+            <p class="notice error section-message" id="product-categories-error" role="alert" hidden></p>
+            <p class="empty-state section-message" id="product-categories-empty" hidden></p>
+            <ul class="directory-items" id="product-categories-list" aria-label="Ürün kategorileri"></ul>
+          </section>
+
+          <section class="surface customer-directory" aria-labelledby="suppliers-title">
+            <header class="section-heading">
+              <h2 id="suppliers-title">Tedarikçiler</h2>
+              <button class="action-button" id="supplier-add" type="button">Yeni tedarikçi</button>
+            </header>
+            <p class="notice success-notice customer-feedback" id="suppliers-success" role="status" hidden></p>
+            <form class="search-form" id="suppliers-search" role="search" aria-label="Tedarikçi arama">
+              <label for="suppliers-query">Tedarikçi ara</label>
+              <div class="search-controls">
+                <input id="suppliers-query" name="q" type="search" autocomplete="off" placeholder="Ad veya telefon">
+                <button class="action-button" type="submit">Ara</button>
+              </div>
+            </form>
+            <p class="empty-state section-message" id="suppliers-loading" role="status" hidden>Tedarikçiler yükleniyor…</p>
+            <p class="notice error section-message" id="suppliers-error" role="alert" hidden></p>
+            <p class="empty-state section-message" id="suppliers-empty" hidden></p>
+            <table class="record-table supplier-table" id="suppliers-table" role="table" aria-labelledby="suppliers-title" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">Tedarikçi ID</th>
+                  <th scope="col">Tedarikçi adı</th>
+                  <th scope="col">Telefon</th>
+                  <th scope="col">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="suppliers-body" role="rowgroup"></tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+      <section id="movements-view" aria-labelledby="movements-title" hidden>
+        <div class="page-heading">
+          <h1 id="movements-title" tabindex="-1">Stok Hareketleri</h1>
+          <button class="action-button primary-button" id="movement-add" type="button">Yeni stok hareketi</button>
+        </div>
+        <p class="notice success-notice customer-feedback" id="movements-success" role="status" hidden></p>
+        <section class="surface customer-directory" aria-labelledby="movements-list-title">
+          <div class="customer-toolbar">
+            <h2 id="movements-list-title">Hareket geçmişi</h2>
+            <output id="movements-count" aria-live="polite"></output>
+            <p class="field-hint movements-help">
+              Hatalı bir kaydı düzeltmek için aynı miktarda ters yönlü yeni bir hareket oluşturun. Çıkış için yeterli stok gerekir.
+            </p>
+            <form class="search-form booking-filters movement-filters" id="movements-search" role="search" aria-label="Stok hareketi arama ve filtreleme">
+              <div class="booking-query">
+                <label for="movements-query">Hareket ara</label>
+                <div class="search-controls">
+                  <input id="movements-query" name="q" type="search" autocomplete="off" placeholder="Ürün veya personel adı">
+                  <button class="action-button" type="submit">Ara</button>
+                </div>
+              </div>
+              <label>Ürün<select name="urun_id"><option value="">Tümü</option></select></label>
+              <label>Personel<select name="personel_id"><option value="">Tümü</option></select></label>
+              <label>Hareket türü
+                <select name="hareket_turu">
+                  <option value="">Tümü</option>
+                  <option value="Giriş">Giriş</option>
+                  <option value="Çıkış">Çıkış</option>
+                </select>
+              </label>
+              <label>İlk tarih<input name="baslangic_tarihi" type="date"></label>
+              <label>Son tarih<input name="bitis_tarihi" type="date"></label>
+            </form>
+          </div>
+          <p class="sr-only" id="movement-filters-loading" role="status" hidden>Ürün ve personel filtreleri yükleniyor…</p>
+          <p class="notice error section-message" id="movement-filters-error" role="alert" hidden></p>
+          <button class="action-button section-message" id="movement-filters-retry" type="button" hidden>Filtre seçeneklerini yeniden yükle</button>
+          <p class="empty-state section-message" id="movements-loading" role="status" hidden>Stok hareketleri yükleniyor…</p>
+          <p class="notice error section-message" id="movements-error" role="alert" hidden></p>
+          <p class="empty-state section-message" id="movements-empty" hidden></p>
+          <table class="record-table movement-table" id="movements-table" role="table" aria-labelledby="movements-list-title" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Hareket ID</th>
+                <th scope="col">Ürün</th>
+                <th scope="col">Personel</th>
+                <th scope="col">Hareket türü</th>
+                <th scope="col">Miktar (adet)</th>
+                <th scope="col">Tarih ve saat</th>
+                <th scope="col">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="movements-body" role="rowgroup"></tbody>
+          </table>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="panel-dialog" id="customer-editor" aria-labelledby="customer-editor-title">
+    <form id="customer-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="customer-editor-title">Yeni müşteri</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p id="customer-editor-loading" class="empty-state" role="status" hidden>Müşteri bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields">
+        <div class="editor-name">
+          <label>Ad<input name="ad" type="text" autocomplete="given-name" required autofocus></label>
+          <label>Soyad<input name="soyad" type="text" autocomplete="family-name" required></label>
+        </div>
+        <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog notes-dialog" id="customer-notes" aria-labelledby="notes-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="notes-title">Müşteri notları</h2>
+        <p class="dialog-context" id="notes-customer-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p id="notes-success" class="notice success-notice customer-feedback" role="status" hidden></p>
+    <div class="notes-toolbar">
+      <form class="search-form" id="note-search" role="search" aria-label="Müşteri notlarında arama">
+        <label for="note-query">Notlarda ara</label>
+        <div class="search-controls">
+          <input id="note-query" name="q" type="search" autocomplete="off" placeholder="Not içeriği">
+          <button class="action-button" type="submit">Ara</button>
+        </div>
+      </form>
+      <button class="action-button primary-button" id="note-add" type="button">Yeni not</button>
+    </div>
+    <form class="note-editor" id="note-form" novalidate hidden>
+      <h3 id="note-editor-title">Yeni not</h3>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <label>Not içeriği<textarea name="not_icerigi" rows="3" required></textarea></label>
+      <div class="dialog-actions">
+        <button class="action-button" id="note-cancel" type="button">Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </div>
+    </form>
+    <p id="notes-loading" class="empty-state section-message" role="status" hidden>Notlar yükleniyor…</p>
+    <p id="notes-error" class="notice error section-message" role="alert" hidden></p>
+    <p id="notes-empty" class="empty-state section-message" hidden></p>
+    <ul class="note-list" id="notes-list" aria-label="Müşteri notları"></ul>
+  </dialog>
+
+  <dialog class="panel-dialog" id="staff-editor" aria-labelledby="staff-editor-title">
+    <form id="staff-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="staff-editor-title">Yeni personel</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p id="staff-editor-loading" class="empty-state" role="status" hidden>Personel bilgileri ve roller yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields" hidden>
+        <div class="editor-name">
+          <label>Ad<input name="ad" autocomplete="given-name" required></label>
+          <label>Soyad<input name="soyad" autocomplete="family-name" required></label>
+        </div>
+        <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+        <label>Rol<select name="rol_id" required></select></label>
+        <label>İşe başlama tarihi<input name="ise_baslama_tarihi" type="date" required></label>
+        <div id="staff-departure-field" hidden>
+          <label>İşten ayrılma tarihi
+            <input name="isten_ayrilma_tarihi" type="date" aria-describedby="staff-departure-hint">
+          </label>
+          <p class="field-hint" id="staff-departure-hint">Ayrılma kaydını geri almak için tarihi temizleyip kaydedin.</p>
+          <button class="action-button" type="button" id="staff-departure-clear" hidden>Tarihi temizle</button>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="role-editor" aria-labelledby="role-editor-title">
+    <form id="role-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="role-editor-title">Yeni rol</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields">
+        <label>Rol adı<input name="rol_adi" required autofocus></label>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog notes-dialog" id="staff-skills" aria-labelledby="staff-skills-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="staff-skills-title">Uzmanlıklar</h2>
+        <p class="dialog-context" id="staff-skills-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p class="notice success-notice customer-feedback" id="staff-skills-success" role="status" hidden></p>
+    <p class="empty-state section-message" id="staff-skills-loading" role="status" hidden>Uzmanlıklar yükleniyor…</p>
+    <p class="notice error section-message" id="staff-skills-error" role="alert" hidden></p>
+    <form class="editor-fields staff-skill-form" id="staff-skill-form" novalidate hidden>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <label>Hizmet<select name="hizmet_id" required></select></label>
+      <button class="action-button primary-button" type="submit">Uzmanlık ekle</button>
+    </form>
+    <p class="empty-state section-message" id="staff-skills-empty" hidden></p>
+    <ul class="directory-items" id="staff-skills-list" aria-label="Personelin hizmet uzmanlıkları"></ul>
+  </dialog>
+
+  <dialog class="panel-dialog staff-week-dialog" id="staff-week" aria-labelledby="staff-week-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="staff-week-title">Haftalık çalışma saatleri</h2>
+        <p class="dialog-context" id="staff-week-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p class="notice success-notice customer-feedback" id="staff-week-success" role="status" hidden></p>
+    <p class="empty-state section-message" id="staff-week-loading" role="status" hidden>Çalışma saatleri yükleniyor…</p>
+    <p class="notice error section-message" id="staff-week-error" role="alert" hidden></p>
+    <table class="staff-week-table" id="staff-week-table" role="table" aria-labelledby="staff-week-title" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Gün</th>
+          <th scope="col">Başlangıç</th>
+          <th scope="col">Bitiş</th>
+          <th scope="col">Çalışma durumu</th>
+          <th scope="col">İşlemler</th>
+        </tr>
+      </thead>
+      <tbody id="staff-week-body" role="rowgroup"></tbody>
+    </table>
+  </dialog>
+
+  <dialog class="panel-dialog" id="hours-editor" aria-labelledby="hours-editor-title">
+    <form id="hours-form" novalidate>
+      <header class="dialog-header">
+        <div>
+          <h2 id="hours-editor-title">Çalışma saati</h2>
+          <p class="dialog-context" id="hours-editor-day"></p>
+        </div>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields editor-name">
+        <label>Başlangıç saati<input name="baslangic_saati" placeholder="09:00" required autofocus></label>
+        <label>Bitiş saati<input name="bitis_saati" placeholder="18:00" required></label>
+      </div>
+      <p class="field-hint">Saatleri SS:DD biçiminde yazın. Örnek: 09:00.</p>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="service-editor" aria-labelledby="service-editor-title">
+    <form id="service-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="service-editor-title">Yeni hizmet</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p id="service-editor-loading" class="empty-state" role="status" hidden>Hizmet bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields" hidden>
+        <label>Hizmet adı<input name="hizmet_adi" required></label>
+        <label>Kategori<select name="kategori_id" required></select></label>
+        <div class="editor-name">
+          <label>Fiyat (TL)<input name="fiyat" inputmode="decimal" placeholder="450,50" required></label>
+          <label>Süre (dakika)<input name="sure_dakika" type="number" inputmode="numeric" required></label>
+        </div>
+        <p class="field-hint service-editor-hint" id="service-editor-hint" hidden>
+          Fiyat ve süre değişiklikleri mevcut randevuların kayıtlı fiyat ve sürelerini etkilemez.
+        </p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="service-category-editor" aria-labelledby="service-category-editor-title">
+    <form id="service-category-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="service-category-editor-title">Yeni hizmet kategorisi</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields">
+        <label>Kategori adı<input name="kategori_adi" required autofocus></label>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog booking-dialog" id="booking-editor" aria-labelledby="booking-editor-title">
+    <form id="booking-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="booking-editor-title">Yeni randevu</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="booking-editor-loading" role="status" hidden>Müşteri ve personel seçenekleri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="booking-editor-grid" hidden>
+        <div class="editor-fields">
+          <label>Müşteri<select name="musteri_id" required></select></label>
+          <label>Personel<select name="personel_id" required></select></label>
+          <div class="editor-name">
+            <label>Randevu tarihi<input name="tarih" type="date" required></label>
+            <label>Başlangıç saati<input name="saat" type="time" step="1" required></label>
+          </div>
+          <fieldset class="booking-services">
+            <legend>Hizmetler</legend>
+            <p class="empty-state" id="booking-services-hint">Hizmetleri görmek için bir personel seçin.</p>
+            <p class="empty-state" id="booking-services-loading" role="status" hidden>Uzmanlıklar ve çalışma saatleri yükleniyor…</p>
+            <p class="notice error section-message" id="booking-services-error" role="alert" hidden></p>
+            <button class="action-button section-message" id="booking-services-retry" type="button" hidden>Yeniden yükle</button>
+            <div id="booking-services-list"></div>
+          </fieldset>
+        </div>
+        <div class="booking-side">
+          <section class="booking-inset" aria-labelledby="booking-estimate-title">
+            <h3 id="booking-estimate-title">Randevu ön izlemesi</h3>
+            <dl class="booking-estimate" aria-live="polite">
+              <div><dt>Tahmini fiyat</dt><dd id="booking-estimate-price">—</dd></div>
+              <div><dt>Tahmini süre</dt><dd id="booking-estimate-duration">—</dd></div>
+              <div><dt>Tahmini bitiş</dt><dd id="booking-estimate-end">—</dd></div>
+            </dl>
+            <p class="field-hint">Kesin fiyat, süre ve bitiş saati kayıt sırasında hesaplanır.</p>
+          </section>
+          <section class="booking-inset" aria-labelledby="booking-week-title">
+            <h3 id="booking-week-title">Haftalık çalışma saatleri</h3>
+            <p class="empty-state" id="booking-week-hint">Programı görmek için bir personel seçin.</p>
+            <dl class="booking-week" id="booking-week"></dl>
+          </section>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Randevuyu oluştur</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog booking-detail-dialog" id="booking-detail" aria-labelledby="booking-detail-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="booking-detail-title">Randevu detayları</h2>
+        <p class="dialog-context" id="booking-detail-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p class="empty-state" id="booking-detail-loading" role="status" hidden>Randevu detayları yükleniyor…</p>
+    <p class="notice error section-message" id="booking-detail-error" role="alert" hidden></p>
+    <div id="booking-detail-content" hidden>
+      <dl class="booking-detail-grid" id="booking-detail-facts"></dl>
+      <section class="booking-detail-services" aria-labelledby="booking-detail-services-title">
+        <h3 id="booking-detail-services-title">Kayıtlı hizmetler</h3>
+        <ul class="booking-service-receipt" id="booking-detail-services"></ul>
+      </section>
+      <dl class="booking-totals" id="booking-detail-totals"></dl>
+    </div>
+  </dialog>
+
+  <dialog class="panel-dialog" id="booking-time-editor" aria-labelledby="booking-time-title">
+    <form id="booking-time-form" novalidate>
+      <header class="dialog-header">
+        <div>
+          <h2 id="booking-time-title">Tarih ve saati değiştir</h2>
+          <p class="dialog-context" id="booking-time-name"></p>
+        </div>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="booking-time-loading" role="status" hidden>Randevu bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields" hidden>
+        <p class="field-hint" id="booking-time-current"></p>
+        <div class="editor-name">
+          <label>Randevu tarihi<input name="tarih" type="date" required></label>
+          <label>Başlangıç saati<input name="saat" type="time" step="1" required></label>
+        </div>
+        <p class="field-hint">Yeni bitiş saati, randevunun kayıtlı süresinden hesaplanır.</p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="payment-editor" aria-labelledby="payment-editor-title">
+    <form id="payment-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="payment-editor-title">Ödeme al</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="payment-editor-loading" role="status" hidden>Ödeme bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields" hidden>
+        <dl class="booking-detail-grid payment-facts" id="payment-editor-facts"></dl>
+        <label>Ödeme yöntemi<select name="yontem_id" required></select></label>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Ödemeyi onayla</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog booking-detail-dialog" id="payment-detail" aria-labelledby="payment-detail-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="payment-detail-title">Ödeme detayları</h2>
+        <p class="dialog-context" id="payment-detail-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p class="empty-state" id="payment-detail-loading" role="status" hidden>Ödeme detayları yükleniyor…</p>
+    <p class="notice error section-message" id="payment-detail-error" role="alert" hidden></p>
+    <dl class="booking-detail-grid payment-facts" id="payment-detail-facts" hidden></dl>
+  </dialog>
+
+  <dialog class="panel-dialog" id="product-editor" aria-labelledby="product-editor-title">
+    <form id="product-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="product-editor-title">Yeni ürün</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="product-editor-loading" role="status" hidden>Ürün bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields" hidden>
+        <label>Ürün adı<input name="urun_adi" required></label>
+        <label>Kategori<select name="kategori_id" required></select></label>
+        <label>Tedarikçi<select name="tedarikci_id" required></select></label>
+        <p class="field-hint">Stok miktarı stok hareketleriyle güncellenir.</p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="product-directory-editor" aria-labelledby="product-directory-editor-title">
+    <form id="product-directory-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="product-directory-editor-title">Yeni ürün kategorisi</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="product-directory-loading" role="status" hidden>Tedarikçi bilgileri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="editor-fields">
+        <label><span id="product-directory-name-label">Kategori adı</span><input name="record_name" required></label>
+        <label id="product-directory-phone" hidden>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit">Kaydet</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog movement-dialog" id="movement-editor" aria-labelledby="movement-editor-title">
+    <form id="movement-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="movement-editor-title">Yeni stok hareketi</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p class="empty-state" id="movement-editor-loading" role="status" hidden>Ürün ve personel seçenekleri yükleniyor…</p>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <div class="movement-editor-grid" hidden>
+        <div class="editor-fields">
+          <label>Ürün<select name="urun_id" required></select></label>
+          <label>Personel<select name="personel_id" required></select></label>
+          <div class="editor-name">
+            <label>Hareket türü
+              <select name="hareket_turu" required>
+                <option value="">Tür seçin</option>
+                <option value="Giriş">Giriş</option>
+                <option value="Çıkış">Çıkış</option>
+              </select>
+            </label>
+            <label>Miktar (adet)<input name="miktar" type="number" inputmode="numeric" min="1" step="1" required></label>
+          </div>
+        </div>
+        <section class="booking-inset" aria-labelledby="movement-preview-title">
+          <h3 id="movement-preview-title">Stok ön izlemesi</h3>
+          <dl class="booking-estimate" aria-live="polite">
+            <div><dt>Mevcut stok</dt><dd id="movement-current-stock">—</dd></div>
+            <div><dt>Tahmini işlem sonrası stok</dt><dd id="movement-estimated-stock">—</dd></div>
+          </dl>
+          <p class="field-hint">Kesin stok miktarı kayıt sırasında hesaplanır.</p>
+          <p class="notice error section-message movement-stock-warning" id="movement-stock-warning" role="status" hidden>Çıkış miktarı mevcut stoktan fazla.</p>
+        </section>
+      </div>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close>Vazgeç</button>
+        <button class="action-button primary-button" type="submit" disabled>Onaya geç</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="panel-dialog" id="movement-detail" aria-labelledby="movement-detail-title">
+    <header class="dialog-header">
+      <div>
+        <h2 id="movement-detail-title">Stok hareketi detayları</h2>
+        <p class="dialog-context" id="movement-detail-name"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+    </header>
+    <p class="empty-state" id="movement-detail-loading" role="status" hidden>Hareket detayları yükleniyor…</p>
+    <p class="notice error section-message" id="movement-detail-error" role="alert" hidden></p>
+    <dl class="booking-detail-grid" id="movement-detail-facts" hidden></dl>
+  </dialog>
+
+  <dialog class="panel-dialog delete-dialog" id="delete-dialog" aria-labelledby="delete-title"
+          aria-describedby="delete-description confirmation-facts">
+    <form id="delete-form">
+      <header class="dialog-header">
+        <h2 id="delete-title"></h2>
+        <button class="dialog-close" type="button" data-close aria-label="Kapat">×</button>
+      </header>
+      <p id="delete-description"></p>
+      <dl class="booking-detail-grid" id="confirmation-facts" hidden></dl>
+      <p class="notice error form-error" role="alert" hidden></p>
+      <footer class="dialog-actions">
+        <button class="action-button" type="button" data-close autofocus>Vazgeç</button>
+        <button class="action-button danger-button" type="submit">Sil</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
